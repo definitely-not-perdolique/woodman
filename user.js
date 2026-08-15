@@ -33,8 +33,8 @@ function setCookie(name, val) {
 
 
 function loginFromCookies() {
-    let login = document.querySelector(".posting_label > input[name='name']");
-    let password = document.querySelector(".posting_label > input[name='password']");
+    let login = document.getElementById("login_input");
+    let password = document.getElementById("password_input");
 
     login.value = getCookie("username");
     password.value = getCookie("password");
@@ -50,11 +50,23 @@ class RGB {
 
         return `#${colorValue.toString(16)}`
     }
+
+    get red() {
+        return this.colorArray[0]
+    }
+
+    get green() {
+        return this.colorArray[1]
+    }
+
+    get blue() {
+        return this.colorArray[2]
+    }
 }
 
 function setupTheme(fcolor, bcolor) {
     
-    let mcolor = new RGB((fcolor[0] + bcolor[0]) / 2, (fcolor[1] + bcolor[1]) / 2, (fcolor[2] + bcolor[2]) / 2);
+    let mcolor = new RGB((fcolor.red + bcolor.red) / 2, (fcolor.green + bcolor.green) / 2, (fcolor.blue + bcolor.blue) / 2);
 
     let cookiesList = {
         "fcolor": fcolor.hexColor,
@@ -80,6 +92,7 @@ function setupTheme(fcolor, bcolor) {
 }
 
 (function() {
+    
     'use strict';
 
     // Текущий пользователь и пароль почему-то хранятся в куках
@@ -90,4 +103,5 @@ function setupTheme(fcolor, bcolor) {
     // Блин, не могу, прикалывает меня такая тема, но она 
     // почему-то слетает иногда
     setupTheme(new RGB(0xFF, 0, 0), new RGB(0xEE, 0xEE, 0xEE));
+
 })();
