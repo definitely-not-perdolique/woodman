@@ -92,6 +92,7 @@ function setupTheme(fcolor, bcolor) {
 }
 
 function deleteImage(fileIndex) {
+    
     let fileInput = document.getElementsByName(`user_file_${fileIndex}`)[0];
 
     if (fileInput == null) return;
@@ -100,16 +101,35 @@ function deleteImage(fileIndex) {
 
 }
 
-function addButtonsToDeleteImages() {
+function renameImage(fileIndex) {
+
+    let fileInput = document.getElementsByName(`user_file_${fileIndex}`)[0];
+
+    if (fileInput == null) return;
+
+    let newName = prompt("", fileInput.files[0].name)
+
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([fileInput.files[0]], newName));
+    fileInput.files = dataTransfer.files;
+}
+
+function addButtonsToRenameDeleteImages() {
 
     for (let i = 1; i <= 8; i++) {
         let fileInput = document.getElementsByName(`user_file_${i}`)[0];
+        
+        let deleteButton = document.createElement("button");
+        deleteButton.innerText = "X";
+        deleteButton.type = "button";
+        deleteButton.onclick = ((fileIndex) => { return () => { deleteImage(fileIndex) } })(i);
+        fileInput.after(deleteButton);
 
-        let buttonElement = document.createElement("button");
-        buttonElement.innerText = "X";
-        buttonElement.type = "button";
-        buttonElement.onclick = ((fileIndex) => { return () => { deleteImage(fileIndex) } })(i);
-        fileInput.after(buttonElement);
+        let renameButton = document.createElement("button");
+        renameButton.innerText = "R";
+        renameButton.type = "button";
+        renameButton.onclick = ((fileIndex) => { return () => { renameImage(fileIndex) } })(i);
+        fileInput.after(renameButton);
 
     }
 
@@ -126,10 +146,8 @@ function addClipboardPasteSupport() {
             if (item.kind === 'file') {
                 let fileInput = document.getElementsByName(`user_file_1`)[0];
 
-                let file = item.getAsFile();
-
                 const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(new File([file], "clipboard"));
+                dataTransfer.items.add(item.getAsFile());
 
                 fileInput.files = dataTransfer.files;
             }
@@ -150,7 +168,7 @@ function addClipboardPasteSupport() {
     // почему-то слетает иногда
     setupTheme(new RGB(0xFF, 0, 0), new RGB(0xEE, 0xEE, 0xEE));
 
-    addButtonsToDeleteImages();
+    addButtonsToRenameDeleteImages();
 
     addClipboardPasteSupport();
 
