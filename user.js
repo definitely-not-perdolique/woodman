@@ -144,12 +144,19 @@ function addClipboardPasteSupport() {
         for (let index in items) {
             let item = items[index];
             if (item.kind === 'file') {
-                let fileInput = document.getElementsByName(`user_file_1`)[0];
-
+                let fileInputToChange = null;
+                for(let i = 1; i <= 8; i++) {
+                    let fileInput = document.getElementsByName(`user_file_${i}`)[0];
+                    
+                    if (fileInput.files.length == 0) {
+                        fileInputToChange = fileInput;
+                        break;
+                    }
+                }
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(item.getAsFile());
 
-                fileInput.files = dataTransfer.files;
+                fileInputToChange.files = dataTransfer.files;
             }
         }
     };
