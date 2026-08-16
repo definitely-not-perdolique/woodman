@@ -18,10 +18,10 @@
 
 // спиздил с learn.javascript.ru
 function getCookie(name) {
-  let matches = document.cookie.match(new RegExp(
-    "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
-  ));
-  return matches ? decodeURIComponent(matches[1]) : undefined;
+    let matches = document.cookie.match(new RegExp(
+        "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
+    ));
+    return matches ? decodeURIComponent(matches[1]) : undefined;
 }
 
 
@@ -42,11 +42,11 @@ function loginFromCookies() {
 
 class RGB {
     constructor(red, green, blue) {
-        this.colorArray = [ red, green, blue ]
+        this.colorArray = [red, green, blue]
     }
 
     get hexColor() {
-        let colorValue = this.colorArray[0] << 16 | this.colorArray[1] << 8 | this.colorArray[2]; 
+        let colorValue = this.colorArray[0] << 16 | this.colorArray[1] << 8 | this.colorArray[2];
 
         return `#${colorValue.toString(16)}`
     }
@@ -65,7 +65,7 @@ class RGB {
 }
 
 function setupTheme(fcolor, bcolor) {
-    
+
     let mcolor = new RGB((fcolor.red + bcolor.red) / 2, (fcolor.green + bcolor.green) / 2, (fcolor.blue + bcolor.blue) / 2);
 
     let cookiesList = {
@@ -75,24 +75,70 @@ function setupTheme(fcolor, bcolor) {
     }
 
     let needToReset = false;
-    for(const c in cookiesList) {
+    for (const c in cookiesList) {
         if (getCookie(c) != cookiesList[c]) {
             needToReset = true;
             break;
         }
     }
 
-    if(needToReset) {
+    if (needToReset) {
         setCookie("fcolor", fcolor.hexColor);
         setCookie("bcolor", bcolor.hexColor);
         setCookie("mcolor", mcolor.hexColor);
 
-        document.location.reload()
+        document.location.reload();
     }
 }
 
-(function() {
-    
+function deleteImage(fileIndex) {
+    let fileInput = document.getElementsByName(`user_file_${fileIndex}`)[0];
+
+    if (fileInput == null) return;
+
+    fileInput.value = "";
+
+}
+
+function addButtonsToDeleteImages() {
+
+    for (let i = 1; i <= 8; i++) {
+        let fileInput = document.getElementsByName(`user_file_${i}`)[0];
+
+        let buttonElement = document.createElement("button");
+        buttonElement.innerText = "X";
+        buttonElement.type = "button";
+        buttonElement.onclick = ((fileIndex) => { return () => { deleteImage(fileIndex) } })(i);
+        fileInput.after(buttonElement);
+
+    }
+
+}
+
+function addClipboardPasteSupport() {
+    let textArea = document.getElementById("post_text_area");
+
+    textArea.onpaste = (event) => {
+        let items = (event.clipboardData || event.originalEvent.clipboardData).items;
+
+        for (let index in items) {
+            let item = items[index];
+            if (item.kind === 'file') {
+                let fileInput = document.getElementsByName(`user_file_1`)[0];
+
+                let file = item.getAsFile();
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(new File([file], "clipboard"));
+
+                fileInput.files = dataTransfer.files;
+            }
+        }
+    };
+}
+
+(function () {
+
     'use strict';
 
     // Текущий пользователь и пароль почему-то хранятся в куках
@@ -103,5 +149,9 @@ function setupTheme(fcolor, bcolor) {
     // Блин, не могу, прикалывает меня такая тема, но она 
     // почему-то слетает иногда
     setupTheme(new RGB(0xFF, 0, 0), new RGB(0xEE, 0xEE, 0xEE));
+
+    addButtonsToDeleteImages();
+
+    addClipboardPasteSupport();
 
 })();
